@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0a0a0f">
+    <title>WishVerse ✨ - Create Magical Wishes by Imran</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com">
+    </script>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
+    
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-[#0a0a0f] text-gray-100 min-h-screen overflow-x-hidden">
+
+    <!-- Particle Background Container -->
+    <div id="particles-bg" class="fixed inset-0 pointer-events-none z-0"></div>
+
+    <!-- Confetti Container -->
+    <div id="confetti-container" class="fixed inset-0 pointer-events-none z-[999]"></div>
+
+    <!-- ==================== LANGUAGE SELECTOR POPUP ==================== -->
+    <div id="language-popup" class="modal-overlay hidden" style="z-index:1000;">
+        <div class="modal-content glass-card p-8 rounded-3xl text-center max-w-md w-full mx-4">
+            <div class="text-6xl mb-4">🌐</div>
+            <h2 class="text-2xl md:text-3xl font-bold mb-2 font-display" id="lang-title">Choose Your Language</h2>
+            <p class="text-gray-400 mb-6" id="lang-subtitle">Select your preferred language</p>
+            <div class="space-y-3">
+                <button onclick="setLanguage('en')" class="w-full py-4 px-6 rounded-2xl bg-white/10 hover:bg-white/20 transition-all font-medium flex items-center justify-center gap-3 text-lg">
+                    <span>🇬🇧</span> English
+                </button>
+                <button onclick="setLanguage('hi')" class="w-full py-4 px-6 rounded-2xl bg-white/10 hover:bg-white/20 transition-all font-medium flex items-center justify-center gap-3 text-lg">
+                    <span>🇮🇳</span> हिन्दी (Hindi)
+                </button>
+                <button onclick="setLanguage('kn')" class="w-full py-4 px-6 rounded-2xl bg-white/10 hover:bg-white/20 transition-all font-medium flex items-center justify-center gap-3 text-lg">
+                    <span>🇮🇳</span> ಕನ್ನಡ (Kannada)
+                </button>
+                <button onclick="setLanguage('hg')" class="w-full py-4 px-6 rounded-2xl bg-white/10 hover:bg-white/20 transition-all font-medium flex items-center justify-center gap-3 text-lg">
+                    <span>💬</span> Hinglish
+                </button>
+            </div>
+            <button onclick="closeLanguagePopup()" class="mt-6 text-gray-500 hover:text-gray-300 text-sm underline">Skip for now</button>
+        </div>
+    </div>
+
+    <!-- ==================== SUPPORT POPUP ==================== -->
+    <div id="support-popup" class="modal-overlay hidden" style="z-index:1001;">
+        <div class="modal-content glass-card p-6 md:p-8 rounded-3xl text-center max-w-md w-full mx-4 relative overflow-hidden">
+            <button onclick="closeSupportPopup()" class="absolute top-4 right-4 text-gray-400 hover:text-white text-3xl leading-none z-10">&times;</button>
+            <div class="text-5xl md:text-6xl mb-3 heart-beat">❤️</div>
+            <h2 class="text-xl md:text-2xl font-bold mb-2 font-display" id="support-title">Support WishVerse</h2>
+            <p class="text-gray-300 mb-4 text-sm md:text-base" id="support-subtitle">If this website made someone smile, you can support WishVerse ❤️</p>
+            <div class="mb-4">
+                <label class="text-sm text-gray-400 block mb-2" id="support-amount-label">Enter Amount (₹)</label>
+                <input type="number" id="support-amount" value="99" min="1" max="5000" class="glass-input text-center text-2xl font-bold w-32 mx-auto" placeholder="Amount">
+            </div>
+            <div id="qr-container" class="mb-4 flex justify-center items-center min-h-[200px]">
+                <div id="qr-placeholder" class="w-48 h-48 bg-white/5 rounded-2xl flex items-center justify-center text-gray-500 text-sm border-2 border-dashed border-white/10">
+                    QR Code Here
+                </div>
+            </div>
+            <button onclick="generateSupportQR()" class="neon-btn w-full mb-3 py-4 text-lg" id="pay-btn">💳 Pay Now</button>
+            <p class="text-xs text-gray-500">UPI ID: 9019123302@fam</p>
+            <div id="thank-you-msg" class="hidden mt-4 p-4 bg-green-500/20 rounded-2xl animate-slide-up">
+                <div class="text-4xl mb-2">🎉</div>
+                <p class="font-bold text-green-300 text-lg">Thank You! ❤️</p>
+                <p class="text-sm text-gray-300">Your support means the world to us!</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MAIN APP ==================== -->
+    <div id="app-root" class="relative z-10">
+
+        <!-- Navbar -->
+        <nav class="sticky top-0 z-50 px-4 py-3 backdrop-blur-xl bg-[#0a0a0f]/80 border-b border-white/10">
+            <div class="max-w-6xl mx-auto flex items-center justify-between">
+                <div class="flex items-center gap-2 cursor-pointer" onclick="navigateTo('landing')">
+                    <span class="text-2xl md:text-3xl">✨</span>
+                    <span class="font-display text-lg md:text-xl font-bold bg-gradient-to-r from-pink-400 to-purple-400 bg-clip-text text-transparent hidden sm:block">WishVerse</span>
+                </div>
+                <div class="flex items-center gap-2 md:gap-3">
+                    <button onclick="navigateTo('create')" class="px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 transition-all text-xs md:text-sm font-medium flex items-center gap-1" id="nav-create">
+                        <span>✨</span> <span class="hidden sm:inline">Create Wish</span>
+                    </button>
+                    <button onclick="openSupportPopup()" class="px-4 py-2 rounded-full bg-pink-500/20 hover:bg-pink-500/30 transition-all text-xs md:text-sm font-medium border border-pink-500/30 flex items-center gap-1" id="nav-support">
+                        <span>❤️</span> <span class="hidden sm:inline">Support</span>
+                    </button>
+                    <button onclick="showLanguagePopup()" class="px-3 py-2 rounded-full bg-white/10 hover:bg-white/20 transition-all text-lg" title="Change Language">🌐</button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- ==================== LANDING PAGE ==================== -->
+        <div id="page-landing" class="page-section">
+            
+            <!-- Hero Section -->
+            <section class="relative min-h-[90vh] flex items-center justify-center px-4 py-16 md:py-20 overflow-hidden">
+                <div class="text-center max-w-4xl mx-auto relative z-10">
+                    <div class="inline-block mb-4 md:mb-6 px-4 py-2 rounded-full bg-pink-500/15 border border-pink-500/25 text-pink-300 text-xs md:text-sm font-medium animate-bounce-gentle">
+                        🎀 Create Magical Digital Wishes
+                    </div>
+                    <h1 class="text-4xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl font-display font-black mb-4 md:mb-6 leading-tight">
+                        <span class="bg-gradient-to-r from-pink-400 via-purple-400 to-cyan-400 bg-clip-text text-transparent">Wish</span>
+                        <span class="bg-gradient-to-r from-purple-400 via-pink-400 to-orange-400 bg-clip-text text-transparent">Verse</span>
+                    </h1>
+                    <p class="text-base sm:text-lg md:text-xl text-gray-300 mb-6 md:mb-8 max-w-2xl mx-auto leading-relaxed px-4" id="hero-subtitle">
+                        Create beautiful, animated, cinematic wish pages for every special moment. Birthdays, anniversaries, proposals & more — all wrapped in magic. ✨
+                    </p>
+                    <div class="flex flex-col sm:flex-row gap-3 md:gap-4 justify-center px-4">
+                        <button onclick="navigateTo('create')" class="neon-btn text-base md:text-lg px-8 md:px-10 py-4 md:py-5 w-full sm:w-auto" id="hero-cta">
+                            ✨ Create Your Wish
+                        </button>
+                        <button onclick="scrollToTemplates()" class="px-8 md:px-10 py-4 md:py-5 rounded-full bg-white/10 hover:bg-white/20 transition-all font-semibold text-base md:text-lg border border-white/15 w-full sm:w-auto" id="hero-templates">
+                            🎨 View Templates
+                        </button>
+                    </div>
+                    <div class="flex justify-center gap-4 md:gap-8 mt-8 md:mt-12 text-xs md:text-sm text-gray-400 flex-wrap">
+                        <span>💝 10K+ Wishes</span>
+                        <span>🎉 50+ Templates</span>
+                        <span>🌍 4 Languages</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Templates Grid -->
+            <section id="templates-section" class="px-4 py-12 md:py-16 max-w-6xl mx-auto">
+                <h2 class="text-2xl md:text-3xl lg:text-4xl font-display font-bold text-center mb-8 md:mb-12" id="templates-title">🎨 Beautiful Templates</h2>
+                <div id="template-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-4">
+                    <!-- Rendered by JavaScript -->
+                </div>
+            </section>
+
+            <!-- Features Section -->
+            <section class="px-4 py-12 md:py-16 max-w-5xl mx-auto">
+                <h2 class="text-2xl md:text-3xl lg:text-4xl font-display font-bold text-center mb-8 md:mb-12" id="features-title">✨ Why WishVerse?</h2>
+                <div class="grid sm:grid-cols-3 gap-4 md:gap-6">
+                    <div class="glass-card p-6 text-center group hover:scale-105 transition-transform duration-300">
+                        <div class="text-4xl md:text-5xl mb-4">🎬</div>
+                        <h3 class="font-bold text-lg mb-2" id="feat1-title">Cinematic Intros</h3>
+                        <p class="text-gray-400 text-sm" id="feat1-desc">Stunning animated openings that captivate instantly</p>
+                    </div>
+                    <div class="glass-card p-6 text-center group hover:scale-105 transition-transform duration-300">
+                        <div class="text-4xl md:text-5xl mb-4">🎁</div>
+                        <h3 class="font-bold text-lg mb-2" id="feat2-title">Gift Box Reveal</h3>
+                        <p class="text-gray-400 text-sm" id="feat2-desc">Interactive gift box opening animations</p>
+                    </div>
+                    <div class="glass-card p-6 text-center group hover:scale-105 transition-transform duration-300">
+                        <div class="text-4xl md:text-5xl mb-4">💬</div>
+                        <h3 class="font-bold text-lg mb-2" id="feat3-title">Multi-Language</h3>
+                        <p class="text-gray-400 text-sm" id="feat3-desc">English, Hindi, Kannada & Hinglish support</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Footer -->
+            <footer class="text-center py-8 md:py-10 px-4 border-t border-white/10">
+                <p class="text-gray-500 text-sm">Made with <span class="heart-beat inline-block">❤️</span> by <span class="text-pink-400 font-semibold">Imran</span> | WishVerse © 2026</p>
+                <button onclick="openSupportPopup()" class="mt-3 text-pink-400 hover:text-pink-300 text-sm underline" id="footer-support">Support WishVerse ❤️</button>
+            </footer>
+        </div>
+
+        <!-- ==================== CREATE WISH PAGE ==================== -->
+        <div id="page-create" class="page-section hidden px-4 py-6 md:py-8 max-w-3xl mx-auto">
+            <button onclick="navigateTo('landing')" class="mb-4 md:mb-6 flex items-center gap-2 text-gray-400 hover:text-white transition-colors" id="back-btn">
+                <span>←</span> Back to Home
+            </button>
+            <h1 class="text-2xl md:text-3xl lg:text-4xl font-display font-bold mb-6 md:mb-8 text-center" id="create-title">✨ Create Your Wish</h1>
+
+            <div class="space-y-4 md:space-y-6">
+                <!-- Template Selection -->
+                <div class="glass-card p-4 md:p-5">
+                    <label class="font-semibold mb-3 block text-sm md:text-base" id="template-label">🎨 Choose Template</label>
+                    <div id="template-selector" class="grid grid-cols-2 sm:grid-cols-4 gap-2 md:gap-3">
+                        <!-- Rendered by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Wish Title -->
+                <div class="glass-card p-4 md:p-5">
+                    <label class="font-semibold mb-2 block text-sm md:text-base" id="title-label">📝 Wish Title</label>
+                    <input type="text" id="wish-title" class="glass-input" placeholder="e.g., Happy Birthday Priya! 🎂" maxlength="80">
+                </div>
+
+                <!-- Message -->
+                <div class="glass-card p-4 md:p-5">
+                    <label class="font-semibold mb-2 block text-sm md:text-base" id="message-label">💌 Your Message</label>
+                    <textarea id="wish-message" class="glass-input" rows="4" placeholder="Write your heartfelt message here..." maxlength="500"></textarea>
+                    <p class="text-xs text-gray-500 mt-1"><span id="char-count">0</span>/500</p>
+                </div>
+
+                <!-- Photo Upload -->
+                <div class="glass-card p-4 md:p-5">
+                    <label class="font-semibold mb-2 block text-sm md:text-base" id="photo-label">📸 Upload Photo (optional)</label>
+                    <input type="file" id="photo-upload" accept="image/*" class="hidden" onchange="handlePhotoUpload(event)">
+                    <button onclick="document.getElementById('photo-upload').click()" class="w-full py-4 border-2 border-dashed border-white/20 rounded-2xl hover:border-pink-400/50 transition-all text-gray-400 hover:text-pink-300 text-sm md:text-base" id="photo-upload-btn">
+                        📷 Tap to Upload Photo
+                    </button>
+                    <img id="photo-preview" class="hidden mt-3 rounded-xl max-h-48 w-full object-cover" alt="Preview">
+                    <button id="photo-remove-btn" onclick="removePhoto()" class="hidden mt-2 text-red-400 hover:text-red-300 text-sm underline">Remove Photo ✕</button>
+                </div>
+
+                <!-- Music URL -->
+                <div class="glass-card p-4 md:p-5">
+                    <label class="font-semibold mb-2 block text-sm md:text-base" id="music-label">🎵 Background Music URL (optional)</label>
+                    <input type="url" id="music-url" class="glass-input" placeholder="https://... music link">
+                </div>
+
+                <!-- Countdown Date -->
+                <div class="glass-card p-4 md:p-5">
+                    <label class="font-semibold mb-2 block text-sm md:text-base" id="countdown-label">⏰ Countdown Date (optional)</label>
+                    <input type="datetime-local" id="countdown-date" class="glass-input">
+                </div>
+
+                <!-- Generate Button -->
+                <button onclick="generateWish()" class="neon-btn w-full text-lg md:text-xl py-5 md:py-6" id="generate-btn">
+                    ✨ Generate Wish Page
+                </button>
+
+                <!-- Generated Link Section -->
+                <div id="generated-link-section" class="hidden glass-card p-5 text-center animate-slide-up">
+                    <div class="text-2xl mb-2">🎉</div>
+                    <p class="text-green-400 font-bold mb-3">Wish Created Successfully!</p>
+                    <div class="flex gap-2 mb-3">
+                        <input type="text" id="generated-link" readonly class="glass-input flex-1 text-sm" value="">
+                        <button onclick="copyWishLink()" class="neon-btn px-4 py-2 text-sm whitespace-nowrap" id="copy-link-btn">📋 Copy</button>
+                    </div>
+                    <button onclick="previewWish()" class="w-full py-3 rounded-2xl bg-cyan-500/20 hover:bg-cyan-500/30 transition-all font-semibold border border-cyan-500/30 mb-3" id="preview-btn">👁️ Preview Wish</button>
+                    <div class="flex gap-2 justify-center flex-wrap">
+                        <button onclick="shareWish('whatsapp')" class="px-4 py-2 rounded-full bg-green-500/20 hover:bg-green-500/30 transition-all text-sm">💚 WhatsApp</button>
+                        <button onclick="shareWish('copy')" class="px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 transition-all text-sm">🔗 Copy Link</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Saved Wishes -->
+            <div class="mt-10 md:mt-12">
+                <h3 class="text-xl font-bold mb-4" id="saved-wishes-title">📂 Your Saved Wishes</h3>
+                <div id="saved-wishes-list" class="space-y-3">
+                    <!-- Rendered by JavaScript -->
+                </div>
+                <p id="no-wishes-msg" class="text-gray-500 text-center py-8 hidden">No wishes created yet. Create your first wish! ✨</p>
+            </div>
+        </div>
+
+        <!-- ==================== WISH VIEW PAGE ==================== -->
+        <div id="page-wish" class="page-section hidden">
+            <div id="wish-content" class="min-h-screen">
+                <!-- Dynamically rendered -->
+            </div>
+        </div>
+
+        <!-- ==================== ADMIN PANEL ==================== -->
+        <div id="page-admin" class="page-section hidden px-4 py-8 max-w-3xl mx-auto">
+            <!-- Admin Login -->
+            <div id="admin-login" class="glass-card p-6 md:p-8 text-center max-w-md mx-auto">
+                <div class="text-5xl mb-4">🔐</div>
+                <h1 class="text-2xl md:text-3xl font-display font-bold mb-6">Admin Panel</h1>
+                <input type="password" id="admin-password" class="glass-input mb-4 text-center" placeholder="Enter admin password">
+                <button onclick="adminLogin()" class="neon-btn w-full">Login</button>
+                <p id="admin-error" class="text-red-400 text-sm mt-3 hidden">❌ Incorrect password</p>
+                <p class="text-xs text-gray-500 mt-4">Press Ctrl+Shift+A to access admin</p>
+            </div>
+
+            <!-- Admin Dashboard -->
+            <div id="admin-dashboard" class="hidden space-y-4 md:space-y-6">
+                <div class="flex items-center justify-between">
+                    <h1 class="text-2xl md:text-3xl font-display font-bold">⚙️ Admin Dashboard</h1>
+                    <button onclick="adminLogout()" class="px-4 py-2 rounded-full bg-red-500/20 hover:bg-red-500/30 transition-all text-sm border border-red-500/30">Logout</button>
+                </div>
+                
+                <div class="glass-card p-4 md:p-5">
+                    <label class="font-semibold block mb-2 text-sm md:text-base">UPI ID for Support</label>
+                    <input type="text" id="admin-upi" class="glass-input" value="9019123302@fam">
+                </div>
+                
+                <div class="glass-card p-4 md:p-5">
+                    <label class="font-semibold block mb-2 text-sm md:text-base">Support Message</label>
+                    <textarea id="admin-support-text" class="glass-input" rows="3">If this website made someone smile, you can support WishVerse ❤️</textarea>
+                </div>
+                
+                <div class="glass-card p-4 md:p-5">
+                    <label class="font-semibold block mb-2 text-sm md:text-base">Announcement Banner</label>
+                    <input type="text" id="admin-banner" class="glass-input" placeholder="Special announcement...">
+                </div>
+                
+                <div class="glass-card p-4 md:p-5">
+                    <label class="font-semibold block mb-3 text-sm md:text-base">Manage Templates</label>
+                    <div id="admin-templates" class="space-y-2">
+                        <!-- Rendered by JavaScript -->
+                    </div>
+                </div>
+                
+                <button onclick="saveAdminSettings()" class="neon-btn w-full py-4">💾 Save Settings</button>
+                <p id="admin-saved" class="text-green-400 text-center hidden animate-fade-in">✅ Settings Saved Successfully!</p>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- JavaScript Files -->
+    <script src="config.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
